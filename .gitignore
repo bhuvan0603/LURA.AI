@@ -1,0 +1,46 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node / React
+node_modules/
+frontend/node_modules/
+frontend/build/
+
+# Local databases and uploaded data
+data/
+*.sqlite
+*.sqlite3
+*.db
+chroma_db/
+uploads/
+
+# Logs and temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local backup files
+*.backup
+
+*_backup.*
+
+# Temporary test and backup files
+*.bak
+lura_deletion_test.txt
+
+# Local debugging scripts
+backend/test_loader_debug.py
+
+backend/test_ollama.py
+
+backend/openai_connection_check.py
