@@ -20,7 +20,6 @@ from langchain_core.runnables import RunnableConfig
 
 from langgraph.graph import StateGraph, START, END, MessagesState
 from langgraph.prebuilt import ToolNode, tools_condition
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.checkpoint.postgres import PostgresSaver
 
 from app.tools.knowledge_tools import (
@@ -720,6 +719,8 @@ RETRIEVED INTERNET SEARCH RESULTS:
             self.checkpointer_backend = "postgres"
 
         else:
+            from langgraph.checkpoint.sqlite import SqliteSaver
+
             database_path = Path(
                 "data/tool_agent_conversations.sqlite"
             )
