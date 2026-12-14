@@ -94,7 +94,7 @@ def test_document_search_returns_relevant_passages(monkeypatch):
     assert calls["query"] == (
         "How many paid leaves do employees receive each year?"
     )
-    assert calls["top_k"] == 8
+    assert calls["top_k"] == 20
     assert calls["max_distance"] == 0.40
     assert "20 days of paid leave" in result
     assert "company_policy.txt" in result

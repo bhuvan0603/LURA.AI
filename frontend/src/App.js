@@ -17,7 +17,7 @@ import "./App.css";
 
 const API_URL = (process.env.REACT_APP_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const EMPTY_MESSAGES = [];
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
 
 function extractCodeText(node) {
@@ -165,6 +165,12 @@ function App() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
 
+  // Document management
+  const [documents, setDocuments] = useState([]);
+  const [documentsLoading, setDocumentsLoading] = useState(false);
+  const [documentsError, setDocumentsError] = useState("");
+  const [deletingDocumentId, setDeletingDocumentId] = useState(null);
+
   const [renamingChatId, setRenamingChatId] = useState(null);
   const [renameValue, setRenameValue] = useState("");
 
@@ -219,6 +225,79 @@ function App() {
     }));
   };
 
+
+  // -------------------------------------
+  // DOCUMENT MANAGEMENT
+  // -------------------------------------
+
+  const fetchDocuments = async () => {
+
+    setDocumentsLoading(true);
+    setDocumentsError("");
+
+    try {
+
+      const response = await axios.get(
+        `${API_URL}/documents`
+      );
+
+      setDocuments(response.data.documents || []);
+
+    } catch (err) {
+
+      setDocumentsError(
+        err.response?.data?.detail ||
+        "Failed to load documents."
+      );
+
+    } finally {
+
+      setDocumentsLoading(false);
+
+    }
+  };
+
+
+  const handleDeleteDocument = async (document) => {
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${document.filename}"? This will permanently remove the document and its indexed content.`
+    );
+
+    if (!confirmed) return;
+
+    setDeletingDocumentId(document.document_id);
+    setDocumentsError("");
+
+    try {
+
+      await axios.delete(
+        `${API_URL}/documents/${document.document_id}`
+      );
+
+      setDocuments(previous =>
+        previous.filter(
+          item => item.document_id !== document.document_id
+        )
+      );
+
+      setUploadStatus(
+        `${document.filename} deleted successfully.`
+      );
+
+    } catch (err) {
+
+      setDocumentsError(
+        err.response?.data?.detail ||
+        "Failed to delete document."
+      );
+
+    } finally {
+
+      setDeletingDocumentId(null);
+
+    }
+  };
 
   // -------------------------------------
   // UPDATE STREAM MESSAGE
@@ -547,21 +626,37 @@ function App() {
 
     const extension = file.name.split(".").pop().toLowerCase();
 
-    if (!["pdf", "txt"].includes(extension)) {
+const allowedExtensions = [
+  "pdf",
+  "txt",
+  "md",
+  "csv",
+  "doc",
+  "docx",
+  "xls",
+  "xlsx",
+  "ppt",
+  "pptx",
+  "jpg",
+  "jpeg",
+  "png",
+];
 
-      setThreadError(
-        threadId,
-        "Only PDF and TXT files are currently supported."
-      );
+if (!allowedExtensions.includes(extension)) {
 
-      return;
-    }
+  setThreadError(
+    threadId,
+    "Unsupported file format. Please upload PDF, TXT, MD, CSV, DOC, DOCX, XLS, XLSX, PPT, PPTX, JPG, JPEG, or PNG."
+  );
+
+  return;
+}
 
     if (file.size > MAX_FILE_SIZE) {
 
       setThreadError(
         threadId,
-        "File size exceeds the 10 MB upload limit."
+        "File size exceeds the 25 MB upload limit."
       );
 
       return;
@@ -761,10 +856,16 @@ function App() {
 
     const trimmedQuestion = question.trim();
 
+    const finalQuestion =
+      trimmedQuestion ||
+      (attachedFile
+        ? `Please summarize the uploaded document: ${attachedFile.name}`
+        : "");
+
     const requestThreadId = threadId;
 
     if (
-      !trimmedQuestion ||
+      !finalQuestion ||
       generatingThreadsRef.current.has(requestThreadId) ||
       uploading
     ) {
@@ -833,7 +934,7 @@ function App() {
           },
 
           body: JSON.stringify({
-            question: trimmedQuestion,
+            question: finalQuestion,
             thread_id: requestThreadId
           }),
 
@@ -999,7 +1100,14 @@ function App() {
 
       event.preventDefault();
 
-      if (!loading && !uploading && question.trim()) {
+      if (
+        !loading && 
+        !uploading &&
+        ( 
+        question.trim()|| 
+        attachedFile
+      ) 
+      ){
         sendMessage(event);
       }
 
@@ -1206,6 +1314,90 @@ function App() {
 
         </div>
 
+
+        {/* DOCUMENT MANAGEMENT */}
+
+        <div className="document-management">
+
+          <div className="document-section-header">
+
+            <h3>Documents</h3>
+
+            <button
+              type="button"
+              title="Refresh documents"
+              onClick={fetchDocuments}
+            >
+              <RefreshCw size={14} />
+            </button>
+
+          </div>
+
+          <button
+            type="button"
+            className="load-documents-button"
+            onClick={fetchDocuments}
+            disabled={documentsLoading}
+          >
+            {documentsLoading ? "Loading..." : "Manage Documents"}
+          </button>
+
+          {documentsError && (
+            <p className="document-error">
+              {documentsError}
+            </p>
+          )}
+
+          {!documentsLoading && documents.length === 0 && !documentsError && (
+            <p className="empty-documents">
+              No documents loaded.
+            </p>
+          )}
+
+          <div className="document-list">
+
+            {documents.map(document => (
+
+              <div
+                className="document-item"
+                key={document.document_id}
+              >
+
+                <div className="document-info">
+
+                  <FileText size={16} />
+
+                  <div>
+                    <span title={document.filename}>
+                      {document.filename}
+                    </span>
+
+                    <small>
+                      {document.file_type?.toUpperCase()} · {document.chunks_count} chunks
+                    </small>
+                  </div>
+
+                </div>
+
+                <button
+                  type="button"
+                  className="delete-document-button"
+                  title={`Delete ${document.filename}`}
+                  disabled={deletingDocumentId === document.document_id}
+                  onClick={() => handleDeleteDocument(document)}
+                >
+                  {deletingDocumentId === document.document_id
+                    ? "..."
+                    : <Trash2 size={14} />}
+                </button>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
 
         {/* SIDEBAR STATUS */}
 
@@ -1567,7 +1759,7 @@ function App() {
 
                     <span>
                       <strong>Upload files</strong>
-                      <small>PDF and TXT documents</small>
+                      <small>Add files and more</small>
                     </span>
                   </button>
 
@@ -1579,8 +1771,7 @@ function App() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.txt,application/pdf,text/plain"
-                onChange={handleFileSelection}
+                accept=".pdf,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,text/plain,text/markdown,text/csv,image/jpeg,image/png"                onChange={handleFileSelection}
                 hidden
               />
 
@@ -1619,7 +1810,7 @@ function App() {
 
               <button
                 type="submit"
-                disabled={!question.trim() || uploading}
+                disabled={(!question.trim() && !attachedFile) || uploading}
                 aria-label="Send message"
               >
                 <Send size={19} />

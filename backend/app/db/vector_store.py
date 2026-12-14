@@ -314,6 +314,7 @@ class VectorStore:
                 )
             )
 
+
     def get_document(self, document_id: str):
         """Retrieve a registered document by its unique ID."""
 
@@ -346,6 +347,35 @@ class VectorStore:
             "chunks_count": row[5],
             "created_at": row[6],
         }
+
+    def get_all_documents(self):
+        """Retrieve all registered documents."""
+
+        if self.backend != "postgres":
+            raise RuntimeError(
+                "Document registry currently requires PostgreSQL."
+            )
+
+        with self.pool.connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT document_id, filename, file_type,
+                chunks_count, created_at
+                FROM lura_documents
+                ORDER BY created_at DESC
+                """
+            ).fetchall()
+
+        return [
+            {
+                "document_id": row[0],
+                "filename": row[1],
+                "file_type": row[2],
+                "chunks_count": row[3],
+                "created_at": row[4],
+            }
+            for row in rows
+        ]
 
     def delete_document_records(self, document_id: str) -> bool:
         """Delete a document and its vectors in one transaction."""

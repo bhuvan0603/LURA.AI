@@ -19,6 +19,14 @@ def classify_query(question: str) -> QueryRoute:
         return QueryRoute.GENERAL
 
     text = question.lower().strip()
+    # Detect explicitly named uploaded files.
+    supported_file_pattern = (
+        r"\b[\w-]+\."
+        r"(pdf|txt|md|csv|doc|docx|xls|xlsx|ppt|pptx|jpg|jpeg|png)\b"
+    )
+
+    if re.search(supported_file_pattern, text):
+        return QueryRoute.DOCUMENT
 
     # ROUTE 1: Internal documents and company information
 

@@ -40,7 +40,7 @@ def test_document_tool_searches_healthcare_project(monkeypatch):
     })
 
     assert calls["query"] == question
-    assert calls["top_k"] == 8
+    assert calls["top_k"] == 20
     assert calls["max_distance"] == 0.40
     assert "deep learning" in result.lower()
     assert "fall and tremor detection" in result.lower()

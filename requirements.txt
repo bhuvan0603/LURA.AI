@@ -29,3 +29,9 @@ langgraph-checkpoint-postgres==3.2.1
 psycopg-pool==3.3.3
 
 boto3==1.44.11
+# Document ingestion support
+python-docx
+openpyxl
+xlrd
+python-pptx
+Pillow

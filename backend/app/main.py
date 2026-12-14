@@ -68,8 +68,31 @@ DATABASE_PATH = Path("data/chat_history.sqlite")
 if DATABASE_BACKEND == "sqlite":
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-MAX_FILE_SIZE = 10 * 1024 * 1024
-ALLOWED_EXTENSIONS = {".pdf", ".txt"}
+MAX_FILE_SIZE = 25 * 1024 * 1024
+ALLOWED_EXTENSIONS = {
+    # Documents
+    ".pdf",
+    ".txt",
+    ".md",
+    ".csv",
+
+    # Microsoft Word
+    ".doc",
+    ".docx",
+
+    # Microsoft Excel
+    ".xls",
+    ".xlsx",
+
+    # Microsoft PowerPoint
+    ".ppt",
+    ".pptx",
+
+    # Images
+    ".jpg",
+    ".jpeg",
+    ".png",
+}
 
 # Active generation cancellation events, keyed by conversation ID.
 active_generations = {}
@@ -805,7 +828,7 @@ def upload_document(file: UploadFile = File(...)):
     if extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail="Only PDF and TXT files are supported."
+            detail="Unsupported file format. Supported formats: PDF, TXT, MD, CSV, DOC, DOCX, XLS, XLSX, PPT, PPTX, JPG, JPEG, PNG."
         )
 
     content = file.file.read(MAX_FILE_SIZE + 1)
@@ -819,7 +842,7 @@ def upload_document(file: UploadFile = File(...)):
     if len(content) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="File size cannot exceed 10 MB."
+            detail="File size cannot exceed 25 MB."
         )
 
 
@@ -829,11 +852,26 @@ def upload_document(file: UploadFile = File(...)):
     unique_name = f"{document_id}{extension}"
     object_key = f"documents/{unique_name}"
 
-    content_type = (
-        "application/pdf"
-        if extension == ".pdf"
-        else "text/plain"
-    )
+    content_types = {
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".csv": "text/csv",
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+}
+
+    content_type = content_types.get(
+    extension,
+    "application/octet-stream",
+)
 
     temp_path = None
     uploaded_to_tigris = False
@@ -956,6 +994,27 @@ def upload_document(file: UploadFile = File(...)):
 
         file.file.close()
 
+
+@app.get("/documents")
+def list_documents():
+
+    try:
+        documents = vector_store.get_all_documents()
+
+        return {
+            "documents": documents,
+            "total": len(documents),
+        }
+
+    except Exception as error:
+        print("\n========== DOCUMENT LIST ERROR ==========")
+        traceback.print_exc()
+        print("========== END DOCUMENT LIST ERROR ======\n")
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not retrieve documents: {str(error)}"
+        )
 
 # -------------------------------------
 # DOCUMENT DELETION

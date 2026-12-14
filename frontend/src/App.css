@@ -1268,3 +1268,117 @@ button {
     height: 16px;
   }
 }
+
+/* -------------------------------------
+   DOCUMENT MANAGEMENT
+------------------------------------- */
+
+.document-management {
+  padding: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.document-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.document-section-header h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.document-section-header button,
+.delete-document-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.document-section-header button:hover,
+.delete-document-button:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.load-documents-button {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.load-documents-button:hover {
+  background: var(--hover-bg);
+}
+
+.document-list {
+  margin-top: 10px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 5px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.document-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.document-info > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.document-info span {
+  color: var(--text-primary);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 170px;
+}
+
+.document-info small {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.document-error,
+.empty-documents {
+  font-size: 11px;
+  margin-top: 10px;
+  color: var(--text-secondary);
+}
+
+.document-error {
+  color: #dc5555;
+}
+
+.delete-document-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

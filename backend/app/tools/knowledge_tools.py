@@ -53,7 +53,7 @@ def search_company_documents(query: str) -> str:
     # Perform semantic document retrieval.
     documents = retriever.retrieve(
         query=query.strip(),
-        top_k=8,
+        top_k=20,
         max_distance=0.40
     )
 
@@ -69,12 +69,34 @@ def search_company_documents(query: str) -> str:
                 "Letter of Recommendation student academic "
                 "and personal qualities"
             ),
-            top_k=8,
+            top_k=20,
             max_distance=0.40
         )
 
     if not documents:
         return "No relevant uploaded document passages were found."
+
+    # ---------------------------------------------------------
+    # PRIORITIZE AN EXPLICITLY NAMED DOCUMENT
+    # ---------------------------------------------------------
+
+    matching_file_documents = []
+
+    for document in documents:
+        source_name = str(
+            document["metadata"].get("source", "")
+        ).strip()
+
+        if source_name and source_name.lower() in query_lower:
+            matching_file_documents.append(document)
+
+    if matching_file_documents:
+        print(
+            "[Document Search] Explicitly named file detected. "
+            "Prioritizing matching document passages."
+        )
+
+        documents = matching_file_documents
 
     # ---------------------------------------------------------
     # RECOMMENDATION LETTER RETRIEVAL
