@@ -16,11 +16,11 @@ and retrieval over uploaded documents in one workspace.
 
 ### Home
 
-!\[LURA.AI home screen](docs/screenshots/homepage.webp)
+![LURA.AI home screen](docs/screenshots/homepage.webp)
 
 ### AI conversation
 
-!\[LURA.AI conversation view](docs/screenshots/ai-conversation.webp)
+![LURA.AI conversation view](docs/screenshots/ai-conversation.webp)
 
 ## Current capabilities
 
