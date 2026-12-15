@@ -1,3 +1,4 @@
+![LURA.AI - Your Intelligent Knowledge Assistant](docs/screenshots/lura-banner.png)
 # LURA.AI
 
 **An AI-powered assistant for conversations, research, and
