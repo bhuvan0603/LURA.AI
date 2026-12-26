@@ -262,6 +262,7 @@ untrusted origins.
 Issues and suggestions are welcome. Before submitting changes, please
 describe the problem, the proposed change, and how it was tested.
 
+[![Architecture diagram of bhuvan0603/lura.ai](https://gitdiagram.com/bhuvan0603/lura.ai/diagram.png)](https://gitdiagram.com/bhuvan0603/lura.ai?utm_source=readme&utm_medium=picture)
 ## License
 
 No license file was present in the inspected project files. Unless a
